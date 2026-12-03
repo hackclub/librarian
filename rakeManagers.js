@@ -15,6 +15,7 @@ module.exports = async function rake(prisma) {
     const updates = await Promise.all(
         channels.map(async (channel) => {
             const managers = await getChannelManagers(channel.id);
+            if (!managers || managers.length === 0) return null;
             return prisma.channel.update({
                 where: { id: channel.id },
                 data: { channelManagers: managers },
