@@ -20,9 +20,14 @@ module.exports = async function ({ app, prisma }) {
     const user = await app.client.users.info({
       user: command.user_id,
     });
-    if (!channelManagers.includes(command.user_id) && !user.user.is_admin && command.user_id != "U04CBLNSVH6")
+    const isManager = channelManagers
+      ? channelManagers.includes(command.user_id)
+      : channel.channel.creator === command.user_id;
+    if (!isManager && !user.user.is_admin && command.user_id != "U04CBLNSVH6")
       return await respond(
-        "Only channel managers and workspace admins can opt a channel.",
+        channelManagers === null
+          ? "Couldn't verify channel managers right now. Please try again later or ask a workspace admin."
+          : "Only channel managers and workspace admins can set a channel's emoji.",
       );
     const channelRecord = await prisma.channel.findFirst({
       where: {
